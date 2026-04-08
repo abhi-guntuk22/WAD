@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>User Registration - Abhishek</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- jQuery for AJAX -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #eef2f7;
+        }
+
+        .container {
+            width: 350px;
+            margin: 40px auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px #ccc;
+        }
+
+        h2 {
+            text-align: center;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0;
+        }
+
+        button {
+            width: 100%;
+            padding: 10px;
+            background: #0d6efd;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        table {
+            width: 90%;
+            margin: 30px auto;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        th, td {
+            padding: 10px;
+            border: 1px solid #ddd;
+            text-align: center;
+        }
+
+        th {
+            background: #0d6efd;
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <h2>Register</h2>
+
+    <input type="text" id="name" placeholder="Enter Name">
+    <input type="email" id="email" placeholder="Enter Email">
+    <input type="password" id="password" placeholder="Enter Password">
+
+    <button onclick="saveData()">Submit</button>
+</div>
+
+<!-- Display Data -->
+<h2 style="text-align:center;">Registered Users</h2>
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Password</th>
+        </tr>
+    </thead>
+    <tbody id="data"></tbody>
+</table>
+
+<script>
+
+function displayData() {
+    let users = JSON.parse(localStorage.getItem("users")) || [];
+
+    let output = "";
+
+    users.forEach(function(u) {
+        output += `
+            <tr>
+                <td>${u.name}</td>
+                <td>${u.email}</td>
+                <td>${u.password}</td>
+            </tr>
+        `;
+    });
+
+    document.getElementById("data").innerHTML = output;
+}
+
+function saveData() {
+
+    let name = document.getElementById("name").value;
+    let email = document.getElementById("email").value;
+    let password = document.getElementById("password").value;
+
+    if(name === "" || email === "" || password === ""){
+        alert("Please fill all fields");
+        return;
+    }
+
+    let user = {
+        name: name,
+        email: email,
+        password: password
+    };
+
+    // Get existing users
+    let users = JSON.parse(localStorage.getItem("users")) || [];
+
+    // Add new user
+    users.push(user);
+
+    // Save to localStorage
+    localStorage.setItem("users", JSON.stringify(users));
+
+    // AJAX POST (Dummy API)
+    $.ajax({
+        url: "https://jsonplaceholder.typicode.com/posts",
+        method: "POST",
+        data: user,
+        success: function(res){
+            console.log("Data Sent", res);
+        }
+    });
+
+    alert("Registration Successful!");
+
+    // Clear form
+    document.getElementById("name").value = "";
+    document.getElementById("email").value = "";
+    document.getElementById("password").value = "";
+
+    // Refresh table
+    displayData();
+}
+
+// Load data on page load
+displayData();
+
+</script>
+
+</body>
+</html>
